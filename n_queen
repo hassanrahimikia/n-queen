@@ -1,0 +1,146 @@
+def is_safe(board, row, col, n):
+    """
+    بررسی می‌کند که آیا قرار دادن وزیر در (row, col) امن است
+    
+    پارامترها:
+    board: لیست دوبعدی صفحه شطرنج
+    row: شماره سطر
+    col: شماره ستون
+    n: اندازه صفحه
+    
+    خروجی: True اگر امن باشد، False در غیر این صورت
+    """
+    
+    # بررسی سطر سمت چپ
+    for j in range(col):
+        if board[row][j] == 1:
+            return False
+    
+    # بررسی قطر بالا-چپ
+    i, j = row, col
+    while i >= 0 and j >= 0:
+        if board[i][j] == 1:
+            return False
+        i -= 1
+        j -= 1
+    
+    # بررسی قطر پایین-چپ
+    i, j = row, col
+    while i < n and j >= 0:
+        if board[i][j] == 1:
+            return False
+        i += 1
+        j -= 1
+    
+    return True
+
+
+def solve_n_queens_util(board, col, n, solutions):
+    """
+    تابع بازگشتی برای حل مسئله N-Queen با استفاده از Backtracking
+    
+    پارامترها:
+    board: صفحه شطرنج فعلی
+    col: شماره ستون فعلی که می‌خواهیم در آن وزیر قرار دهیم
+    n: اندازه صفحه
+    solutions: لیست برای ذخیره راه‌حل‌ها
+    
+    خروجی: True اگر راه‌حل پیدا شد
+    """
+    
+    # شرط پایان: اگر همه ستون‌ها پر شده‌اند
+    if col >= n:
+        # ذخیره یک کپی از راه‌حل
+        solution = []
+        for i in range(n):
+            row_solution = []
+            for j in range(n):
+                row_solution.append('Q' if board[i][j] == 1 else '.')
+            solution.append(row_solution)
+        solutions.append(solution)
+        return True
+    
+    # متغیر برای پیگیری پیدا شدن راه‌حل
+    found = False
+    
+    # امتحان قرار دادن وزیر در هر سطر از ستون فعلی
+    for row in range(n):
+        # بررسی امنیت موقعیت
+        if is_safe(board, row, col, n):
+            # قرار دادن وزیر
+            board[row][col] = 1
+            
+            # فراخوانی بازگشتی برای ستون بعدی
+            found = solve_n_queens_util(board, col + 1, n, solutions) or found
+            
+            # Backtrack: برداشتن وزیر
+            board[row][col] = 0
+    
+    return found
+
+
+def solve_n_queens(n):
+    """
+    حل مسئله N-Queen و پیدا کردن همه راه‌حل‌ها
+    
+    پارامتر:
+    n: اندازه صفحه شطرنج (n×n)
+    
+    خروجی: لیست تمام راه‌حل‌ها
+    """
+    # ایجاد صفحه خالی
+    board = [[0 for _ in range(n)] for _ in range(n)]
+    solutions = []
+    
+    # شروع از ستون 0
+    solve_n_queens_util(board, 0, n, solutions)
+    
+    return solutions
+
+
+def print_solution(solution, solution_number):
+    """
+    چاپ یک راه‌حل به صورت زیبا
+    """
+    print(f"\n{'='*40}")
+    print(f"راه‌حل شماره {solution_number}:")
+    print('='*40)
+    
+    for row in solution:
+        print(' '.join(row))
+    print()
+
+
+def main():
+    """
+    تابع اصلی برنامه
+    """
+    # دریافت اندازه صفحه از کاربر
+    n = int(input("لطفا اندازه صفحه شطرنج را وارد کنید (N): "))
+    
+    print(f"\nدر حال حل مسئله {n}-Queen...")
+    print("لطفا صبر کنید...\n")
+    
+    # حل مسئله
+    solutions = solve_n_queens(n)
+    
+    # نمایش نتایج
+    if solutions:
+        print(f"✅ تعداد راه‌حل‌های پیدا شده: {len(solutions)}")
+        
+        # نمایش چند راه‌حل اول
+        max_display = min(3, len(solutions))
+        print(f"\n🔍 نمایش {max_display} راه‌حل اول:")
+        
+        for i in range(max_display):
+            print_solution(solutions[i], i + 1)
+        
+        if len(solutions) > max_display:
+            print(f"... و {len(solutions) - max_display} راه‌حل دیگر")
+    else:
+        print("❌ هیچ راه‌حلی پیدا نشد!")
+
+
+# اجرای برنامه
+if __name__ == "__main__":
+    main()
